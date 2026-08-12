@@ -1,0 +1,19 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.solarflare.app-mergeDebugResources-57:/values-v23/values-v23.xml",
+            "map": [
+                {
+                    "source": "/home/fboudreau/.gradle/caches/9.5.0/transforms/6a5aeaa410eac64c0a7a8d5f7adf2a26/transformed/work-runtime-2.9.1/res/values-v23/values-v23.xml",
+                    "from": {
+                        "startLines": "2,3",
+                        "startColumns": "4,4",
+                        "startOffsets": "55,121",
+                        "endColumns": "65,62",
+                        "endOffsets": "116,179"
+                    }
+                }
+            ]
+        }
+    ]
+}
