@@ -1,9 +1,11 @@
-#Tue Aug 11 18:51:29 EDT 2026
+#Wed Aug 12 18:08:05 EDT 2026
 base.0=/home/fboudreau/AndroidStudioProjects/SolarFlare/app/build/intermediates/dex/debug/mergeExtDexDebug/classes.dex
 base.1=/home/fboudreau/AndroidStudioProjects/SolarFlare/app/build/intermediates/dex/debug/mergeProjectDexDebug/0/classes.dex
 base.10=/home/fboudreau/AndroidStudioProjects/SolarFlare/app/build/intermediates/global_synthetics_dex/debug/generateDebugGlobalSynthetics/classes.dex
 base.11=/home/fboudreau/AndroidStudioProjects/SolarFlare/app/build/intermediates/dex/debug/mergeExtDexDebug/classes2.dex
 base.12=/home/fboudreau/AndroidStudioProjects/SolarFlare/app/build/intermediates/dex/debug/mergeExtDexDebug/classes3.dex
+base.13=/home/fboudreau/AndroidStudioProjects/SolarFlare/app/build/intermediates/dex/debug/mergeProjectDexDebug/8/classes.dex
+base.14=/home/fboudreau/AndroidStudioProjects/SolarFlare/app/build/intermediates/dex/debug/mergeExtDexDebug/classes4.dex
 base.2=/home/fboudreau/AndroidStudioProjects/SolarFlare/app/build/intermediates/dex/debug/mergeProjectDexDebug/1/classes.dex
 base.3=/home/fboudreau/AndroidStudioProjects/SolarFlare/app/build/intermediates/dex/debug/mergeProjectDexDebug/11/classes.dex
 base.4=/home/fboudreau/AndroidStudioProjects/SolarFlare/app/build/intermediates/dex/debug/mergeProjectDexDebug/12/classes.dex
@@ -17,6 +19,8 @@ path.1=0/classes.dex
 path.10=classes.dex
 path.11=classes2.dex
 path.12=classes3.dex
+path.13=8/classes.dex
+path.14=classes4.dex
 path.2=1/classes.dex
 path.3=11/classes.dex
 path.4=12/classes.dex
@@ -30,6 +34,8 @@ renamed.1=classes2.dex
 renamed.10=classes11.dex
 renamed.11=classes12.dex
 renamed.12=classes13.dex
+renamed.13=classes14.dex
+renamed.14=classes15.dex
 renamed.2=classes3.dex
 renamed.3=classes4.dex
 renamed.4=classes5.dex

@@ -1,0 +1,20 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.solarflare.app-mergeDebugResources-67:/values-night-v33/values-night-v33.xml",
+            "map": [
+                {
+                    "source": "/home/fboudreau/.gradle/caches/9.5.0/transforms/958ec247fb58e3bb7cd25365b3d924b7/transformed/core-splashscreen-1.2.0/res/values-night-v33/values-night-v33.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endLines": "4",
+                        "endColumns": "12",
+                        "endOffsets": "215"
+                    }
+                }
+            ]
+        }
+    ]
+}

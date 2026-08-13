@@ -3,6 +3,7 @@ package com.solarflare.app.ui.home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
@@ -19,18 +20,24 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
+import com.google.android.gms.ads.AdView
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    onOpenMap: () -> Unit,
     viewModel: HomeViewModel = viewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
 
     Scaffold(
         topBar = { TopAppBar(title = { Text("SolarFlare") }) },
+        bottomBar = {
+            BannerAd(modifier = Modifier.fillMaxWidth())
+        }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -68,7 +75,6 @@ fun HomeScreen(
                         title = "Aurora visibility",
                         value = s.snapshot.auroraVisibilityBand,
                     )
-                    Button(onClick = onOpenMap) { Text("View sightings map") }
                 }
             }
         }
@@ -97,4 +103,19 @@ private fun DetailCard(title: String, value: String) {
             Text(value, style = MaterialTheme.typography.titleMedium)
         }
     }
+}
+
+@Composable
+fun BannerAd(modifier: Modifier = Modifier) {
+    AndroidView<AdView>(
+        modifier = modifier,
+        factory = { context ->
+            AdView(context).apply {
+                setAdSize(AdSize.BANNER)
+                // Test Ad Unit ID
+                adUnitId = "ca-app-pub-3940256099942544/6300978111"
+                loadAd(AdRequest.Builder().build())
+            }
+        }
+    )
 }

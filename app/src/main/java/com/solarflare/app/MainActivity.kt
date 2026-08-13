@@ -7,25 +7,119 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
+import com.google.android.gms.ads.AdView
+import com.solarflare.app.data.db.AppDatabase
+import com.solarflare.app.data.network.NetworkModule
+import com.solarflare.app.data.repository.SightingRepository
+import com.solarflare.app.data.repository.SpaceWeatherRepository
 import com.solarflare.app.ui.home.HomeScreen
+import com.solarflare.app.ui.map.MapViewModel
 import com.solarflare.app.ui.map.SightingsMapScreen
+import com.solarflare.app.ui.splash.AuroraSplashScreen
 import com.solarflare.app.ui.theme.SolarFlareTheme
 import com.solarflare.app.ui.upload.UploadSightingScreen
+import com.solarflare.app.ui.upload.UploadSightingViewModel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        
+        splashScreen.setKeepOnScreenCondition { false } 
+        
         setContent {
             SolarFlareTheme {
-                RequestStartupPermissions()
-                SolarFlareNavHost()
+                val showCustomSplash = androidx.compose.runtime.remember {
+                    androidx.compose.runtime.mutableStateOf(true)
+                }
+
+                if (showCustomSplash.value) {
+                    AuroraSplashScreen()
+                    LaunchedEffect(Unit) {
+                        delay(2000)
+                        showCustomSplash.value = false
+                    }
+                } else {
+                    RequestStartupPermissions()
+                    MainAppContent()
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun MainAppContent() {
+    val navController = rememberNavController()
+    Scaffold(
+        bottomBar = {
+            val navBackStackEntry by navController.currentBackStackEntryAsState()
+            val currentDestination = navBackStackEntry?.destination
+            
+            // Hide bottom bar on upload screen
+            if (currentDestination?.route != "upload") {
+                NavigationBar {
+                    NavigationBarItem(
+                        icon = { Icon(Icons.Filled.Home, contentDescription = null) },
+                        label = { Text("Home") },
+                        selected = currentDestination?.hierarchy?.any { it.route == "home" } == true,
+                        onClick = {
+                            navController.navigate("home") {
+                                popUpTo(navController.graph.findStartDestination().id) {
+                                    saveState = true
+                                }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        }
+                    )
+                    NavigationBarItem(
+                        icon = { Icon(Icons.Filled.Place, contentDescription = null) },
+                        label = { Text("Map") },
+                        selected = currentDestination?.hierarchy?.any { it.route == "map" } == true,
+                        onClick = {
+                            navController.navigate("map") {
+                                popUpTo(navController.graph.findStartDestination().id) {
+                                    saveState = true
+                                }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        }
+                    )
+                }
+            }
+        }
+    ) { innerPadding ->
+        SolarFlareNavHost(navController, Modifier.padding(innerPadding))
     }
 }
 
@@ -52,22 +146,47 @@ private fun RequestStartupPermissions() {
 }
 
 @androidx.compose.runtime.Composable
-private fun SolarFlareNavHost() {
-    val navController = rememberNavController()
+private fun SolarFlareNavHost(
+    navController: NavHostController,
+    modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    val database = AppDatabase.get(context)
+    val sightingRepository = SightingRepository(database.sightingDao())
+    val spaceWeatherRepository = SpaceWeatherRepository(NetworkModule.noaaApi)
 
-    NavHost(navController = navController, startDestination = "home") {
+    NavHost(
+        navController = navController,
+        startDestination = "home",
+        modifier = modifier
+    ) {
         composable("home") {
-            HomeScreen(onOpenMap = { navController.navigate("map") })
+            HomeScreen()
         }
         composable("map") {
+            val mapViewModel: MapViewModel = viewModel(
+                factory = object : androidx.lifecycle.ViewModelProvider.Factory {
+                    override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                        return MapViewModel(sightingRepository) as T
+                    }
+                }
+            )
             SightingsMapScreen(
-                sightings = emptyList(), // TODO: wire to Firestore-backed ViewModel
+                viewModel = mapViewModel,
                 onAddSighting = { navController.navigate("upload") },
                 onMarkerClick = { /* TODO: show detail sheet */ },
             )
         }
         composable("upload") {
+            val uploadViewModel: UploadSightingViewModel = viewModel(
+                factory = object : androidx.lifecycle.ViewModelProvider.Factory {
+                    override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                        return UploadSightingViewModel(sightingRepository, spaceWeatherRepository) as T
+                    }
+                }
+            )
             UploadSightingScreen(
+                viewModel = uploadViewModel,
                 onSubmit = { navController.popBackStack() },
                 onCancel = { navController.popBackStack() },
             )
