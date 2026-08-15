@@ -1,12 +1,26 @@
+# Android Studio / IntelliJ
 *.iml
 .gradle
-/local.properties
 .idea
-.DS_Store
-/build
+*.hprof
 /captures
-.externalNativeBuild
-.cxx
+
+# Build outputs
+/build
+/app/build
+
+# Local configuration
 local.properties
 google-services.json
-*.hprof
+
+# Release artifacts (keystores, etc)
+*.jks
+*.keystore
+
+# External Native Build
+.externalNativeBuild
+.cxx
+
+# OS specific
+.DS_Store
+Thumbs.db

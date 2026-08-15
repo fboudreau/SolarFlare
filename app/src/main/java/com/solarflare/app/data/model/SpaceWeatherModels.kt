@@ -1,5 +1,6 @@
 package com.solarflare.app.data.model
 
+import androidx.compose.ui.graphics.Color
 import kotlinx.serialization.Serializable
 
 /**
@@ -47,14 +48,34 @@ data class SpaceWeatherSnapshot(
     val bzNanotesla: Double?,
     val plainLanguageSummary: String,
     val auroraVisibilityBand: String,
-)
+    val cloudCover: Int? = null // Percentage
+) {
+    val kpColor: Color
+        get() = when {
+            kpIndex >= 7.0 -> Color(0xFFFF1744) // Intense Red/Magenta
+            kpIndex >= 5.0 -> Color(0xFFFFD600) // Amber/Yellow
+            kpIndex >= 3.0 -> Color(0xFF00E676) // Bright Green
+            else -> Color(0xFF00B8D4) // Calm Teal/Blue
+        }
+}
 
 /** A single crowdsourced aurora sighting. */
 data class Sighting(
     val id: String,
+    val userId: String, // UID of the owner
     val lat: Double,
     val lng: Double,
     val timestampMillis: Long,
     val imageUrl: String,
     val kpAtCapture: Double,
+    val reportCount: Int = 0,
+)
+
+/** A comment on a sighting. */
+data class Comment(
+    val id: String,
+    val sightingId: String,
+    val userId: String,
+    val text: String,
+    val timestampMillis: Long,
 )

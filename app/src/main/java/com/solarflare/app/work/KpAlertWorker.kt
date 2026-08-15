@@ -34,7 +34,7 @@ class KpAlertWorker(
     params: WorkerParameters,
 ) : CoroutineWorker(context, params) {
 
-    private val repository = SpaceWeatherRepository(NetworkModule.noaaApi)
+    private val repository = SpaceWeatherRepository(NetworkModule.noaaApi, NetworkModule.weatherApi)
 
     override suspend fun doWork(): Result {
         val prefs = applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)

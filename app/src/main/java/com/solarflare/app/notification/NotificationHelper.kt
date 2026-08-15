@@ -30,17 +30,26 @@ object NotificationHelper {
         }
     }
 
-    // Caller is responsible for having already requested POST_NOTIFICATIONS
-    // at runtime on API 33+ (see MainActivity's permission launcher).
     @SuppressLint("MissingPermission")
     fun showKpAlert(context: Context, kp: Double, plainLanguage: String) {
         ensureChannel(context)
 
-        val intent = Intent(context, MainActivity::class.java).apply {
+        // Main intent to open the app
+        val mainIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         }
-        val pendingIntent = PendingIntent.getActivity(
-            context, 0, intent,
+        val mainPendingIntent = PendingIntent.getActivity(
+            context, 0, mainIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+
+        // Action intent to open the map specifically
+        val mapIntent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            putExtra("navigate_to", "map")
+        }
+        val mapPendingIntent = PendingIntent.getActivity(
+            context, 1, mapIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
@@ -51,7 +60,8 @@ object NotificationHelper {
             .setStyle(NotificationCompat.BigTextStyle().bigText(plainLanguage))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
-            .setContentIntent(pendingIntent)
+            .setContentIntent(mainPendingIntent)
+            .addAction(android.R.drawable.ic_menu_mapmode, "View Map", mapPendingIntent)
             .build()
 
         NotificationManagerCompat.from(context).notify(KP_ALERT_NOTIFICATION_ID, notification)

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -41,6 +42,7 @@ fun UploadSightingScreen(
     val context = LocalContext.current
     val imageUri by viewModel.imageUri.collectAsState()
     val isUploading by viewModel.isUploading.collectAsState()
+    val errorMessage by viewModel.errorMessage.collectAsState()
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
@@ -94,6 +96,15 @@ fun UploadSightingScreen(
             if (isUploading) {
                 CircularProgressIndicator()
             } else {
+                if (errorMessage != null) {
+                    Text(
+                        text = errorMessage!!,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
+                }
+
                 Button(
                     onClick = {
                         viewModel.submitSighting(context) {

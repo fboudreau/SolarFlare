@@ -15,9 +15,15 @@ interface SightingDao {
     @Query("SELECT * FROM sightings WHERE synced = 0")
     suspend fun getUnsynced(): List<SightingEntity>
 
-    @Insert
+    @Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
     suspend fun insert(entity: SightingEntity): Long
+
+    @Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
+    suspend fun insertAll(entities: List<SightingEntity>)
 
     @Update
     suspend fun update(entity: SightingEntity)
+
+    @Query("DELETE FROM sightings WHERE remoteId = :remoteId")
+    suspend fun deleteByRemoteId(remoteId: String)
 }

@@ -3,6 +3,7 @@ package com.solarflare.app.data.repository
 import com.solarflare.app.data.model.KpReading
 import com.solarflare.app.data.model.SpaceWeatherSnapshot
 import com.solarflare.app.data.network.NoaaApiService
+import com.solarflare.app.data.network.WeatherApiService
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -12,7 +13,10 @@ import kotlinx.serialization.json.jsonPrimitive
  * SpaceWeatherSnapshot the UI displays. Also owns the Kp -> visibility-band
  * translation used both on the dashboard and by KpAlertWorker.
  */
-class SpaceWeatherRepository(private val api: NoaaApiService) {
+class SpaceWeatherRepository(
+    private val api: NoaaApiService,
+    private val weatherApi: WeatherApiService? = null
+) {
 
     /** Kp -> lowest magnetic latitude the aurora is typically visible at. */
     private val kpVisibilityBands: List<Pair<Double, Pair<Double, String>>> = listOf(
@@ -59,10 +63,23 @@ class SpaceWeatherRepository(private val api: NoaaApiService) {
         lastEntry["bz_gsm"]?.jsonPrimitive?.content?.toDoubleOrNull()
     }.getOrNull()
 
-    suspend fun getSnapshot(): SpaceWeatherSnapshot {
+    suspend fun getCloudCover(lat: Double, lon: Double, apiKey: String): Int? = runCatching {
+        android.util.Log.d("SpaceWeatherRepository", "Fetching weather for $lat, $lon")
+        val response = weatherApi?.getCurrentWeather(lat, lon, apiKey)
+        android.util.Log.d("SpaceWeatherRepository", "Weather response: $response")
+        response?.clouds?.all
+    }.onFailure {
+        android.util.Log.e("SpaceWeatherRepository", "Weather fetch failed", it)
+    }.getOrNull()
+
+    suspend fun getSnapshot(lat: Double? = null, lon: Double? = null, weatherApiKey: String? = null): SpaceWeatherSnapshot {
         val kpReading = getLatestKp()
         val speed = getLatestSolarWindSpeed()
         val bz = getLatestBz()
+        val cloudCover = if (lat != null && lon != null && weatherApiKey != null) {
+            getCloudCover(lat, lon, weatherApiKey)
+        } else null
+
         val (minLat, summary) = describeForKp(kpReading.kpIndex)
 
         val bzNote = when {
@@ -78,6 +95,7 @@ class SpaceWeatherRepository(private val api: NoaaApiService) {
             bzNanotesla = bz,
             plainLanguageSummary = summary + bzNote,
             auroraVisibilityBand = "Visible from ~${minLat.toInt()}° magnetic latitude and up",
+            cloudCover = cloudCover
         )
     }
 }

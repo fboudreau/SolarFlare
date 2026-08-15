@@ -30,4 +30,13 @@ object NetworkModule {
             .build()
             .create(NoaaApiService::class.java)
     }
+
+    val weatherApi: WeatherApiService by lazy {
+        Retrofit.Builder()
+            .baseUrl("https://api.openweathermap.org/data/2.5/")
+            .client(okHttpClient)
+            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+            .build()
+            .create(WeatherApiService::class.java)
+    }
 }
