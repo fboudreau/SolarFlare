@@ -304,8 +304,8 @@ fun BannerAd(modifier: Modifier = Modifier) {
         factory = { context ->
             AdView(context).apply {
                 setAdSize(AdSize.BANNER)
-                // Test Ad Unit ID
-                adUnitId = "ca-app-pub-3940256099942544/6300978111"
+                // Production Ad Unit ID
+                adUnitId = "ca-app-pub-5581632627565402/9067974211"
                 loadAd(AdRequest.Builder().build())
             }
         }
