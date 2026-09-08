@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "278211769076",
+    "project_id": "solarflare-77cd6",
+    "storage_bucket": "solarflare-77cd6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:278211769076:android:db7aa7bb366ead50d564a1",
+        "android_client_info": {
+          "package_name": "com.solarflare.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBJCVK-D1b-_H4rpmMQDW1IF4NsSDGYkQU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

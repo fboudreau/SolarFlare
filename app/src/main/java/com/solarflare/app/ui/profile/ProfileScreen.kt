@@ -1,6 +1,7 @@
 package com.solarflare.app.ui.profile
 
 import androidx.compose.foundation.BorderStroke
+import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -41,7 +42,9 @@ import androidx.credentials.GetCredentialRequest
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.solarflare.app.BuildConfig
+import com.solarflare.app.notification.NotificationHelper
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,6 +57,7 @@ fun ProfileScreen(
     val displayName by viewModel.displayName.collectAsState()
     val kpThreshold by viewModel.kpThreshold.collectAsState()
     val isSaving by viewModel.isSaving.collectAsState()
+    val error by viewModel.error.collectAsState()
 
     var nameInput by remember(displayName) { mutableStateOf(displayName) }
     var thresholdInput by remember(kpThreshold) { mutableStateOf(kpThreshold) }
@@ -61,7 +65,7 @@ fun ProfileScreen(
     val credentialManager = remember { CredentialManager.create(context) }
 
     LaunchedEffect(Unit) {
-        viewModel.loadProfile(context)
+        viewModel.loadProfile()
     }
 
     Scaffold(
@@ -86,9 +90,11 @@ fun ProfileScreen(
             AuthSection(
                 status = authStatus,
                 onSignIn = {
+                    val nonce = UUID.randomUUID().toString()
                     val googleIdOption = GetGoogleIdOption.Builder()
                         .setFilterByAuthorizedAccounts(false)
                         .setServerClientId(BuildConfig.GOOGLE_WEB_CLIENT_ID)
+                        .setNonce(nonce)
                         .setAutoSelectEnabled(true)
                         .build()
 
@@ -98,16 +104,27 @@ fun ProfileScreen(
 
                     scope.launch {
                         try {
+                            android.util.Log.d("ProfileScreen", "Requesting credentials...")
                             val result = credentialManager.getCredential(context, request)
+                            android.util.Log.d("ProfileScreen", "Credential result received")
                             val googleIdToken = GoogleIdTokenCredential.createFrom(result.credential.data).idToken
                             viewModel.signInWithGoogle(googleIdToken)
                         } catch (e: Exception) {
-                            android.util.Log.e("ProfileScreen", "Sign-in failed", e)
+                            android.util.Log.e("ProfileScreen", "Credential Manager failed: ${e.message}", e)
                         }
                     }
                 },
                 onSignOut = { viewModel.signOut() }
             )
+
+            error?.let {
+                Text(
+                    text = it,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+            }
 
             HorizontalDivider(color = Color.White.copy(alpha = 0.1f))
 
@@ -138,6 +155,45 @@ fun ProfileScreen(
                 )
             }
 
+            val hasBackgroundLocation by viewModel.hasBackgroundLocation.collectAsState()
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = if (hasBackgroundLocation) Color(0xFF00E676).copy(alpha = 0.1f) 
+                                     else MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.1f)
+                ),
+                border = BorderStroke(0.5.dp, if (hasBackgroundLocation) Color(0xFF00E676) else MaterialTheme.colorScheme.error)
+            ) {
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Background Alerts",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = Color.White
+                        )
+                        Text(
+                            text = if (hasBackgroundLocation) "Enabled" else "Disabled — requires 'Allow all the time' location access",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.White.copy(alpha = 0.7f)
+                        )
+                    }
+                    if (!hasBackgroundLocation) {
+                        TextButton(onClick = {
+                            val intent = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                data = android.net.Uri.fromParts("package", context.packageName, null)
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            }
+                            context.startActivity(intent)
+                        }) {
+                            Text("FIX", color = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                }
+            }
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,
@@ -148,7 +204,7 @@ fun ProfileScreen(
                 }
                 
                 Button(
-                    onClick = { viewModel.updateProfile(context, nameInput, thresholdInput) },
+                    onClick = { viewModel.updateProfile(nameInput, thresholdInput) },
                     enabled = !isSaving && (nameInput.isNotBlank() && (nameInput != displayName || thresholdInput != kpThreshold))
                 ) {
                     Text("Save")

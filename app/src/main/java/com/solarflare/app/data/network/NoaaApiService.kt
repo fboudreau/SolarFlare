@@ -17,10 +17,10 @@ interface NoaaApiService {
     @GET("products/noaa-planetary-k-index.json")
     suspend fun getPlanetaryKIndex(): JsonElement
 
-    @GET("json/rtsw/rtsw_wind_1m.json")
+    @GET("products/summary/solar-wind-speed.json")
     suspend fun getSolarWindPlasma(): JsonElement
 
-    @GET("json/rtsw/rtsw_mag_1m.json")
+    @GET("products/summary/solar-wind-mag-field.json")
     suspend fun getSolarWindMag(): JsonElement
 
     @GET("products/alerts.json")

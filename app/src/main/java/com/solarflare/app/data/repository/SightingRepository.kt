@@ -12,6 +12,7 @@ import com.solarflare.app.data.db.SightingDao
 import com.solarflare.app.data.db.SightingEntity
 import com.solarflare.app.data.model.Comment
 import com.solarflare.app.data.model.Sighting
+import com.solarflare.app.util.NetworkUtils.retryIO
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -44,10 +45,7 @@ class SightingRepository(
         }
     }
 
-    /**
-     * Uploads a sighting to Firebase and saves to local cache.
-     */
-    suspend fun uploadSighting(sighting: Sighting, imageBytes: ByteArray) {
+    suspend fun uploadSighting(sighting: Sighting, imageBytes: ByteArray) = retryIO {
         try {
             val fileName = "${UUID.randomUUID()}.jpg"
             val storageRef = storage.reference.child("sightings/$fileName")
@@ -161,8 +159,8 @@ class SightingRepository(
         }
     }
 
-    suspend fun addComment(sightingId: String, text: String) {
-        val userId = auth.currentUser?.uid ?: return
+    suspend fun addComment(sightingId: String, text: String) = retryIO {
+        val userId = auth.currentUser?.uid ?: return@retryIO
         val data = mapOf(
             "userId" to userId,
             "text" to text,
@@ -171,13 +169,13 @@ class SightingRepository(
         sightingsCollection.document(sightingId).collection("comments").add(data).await()
     }
 
-    suspend fun reportSighting(sightingId: String) {
+    suspend fun reportSighting(sightingId: String) = retryIO {
         sightingsCollection.document(sightingId)
             .update("reportCount", FieldValue.increment(1))
             .await()
     }
 
-    suspend fun deleteSighting(sighting: Sighting) {
+    suspend fun deleteSighting(sighting: Sighting) = retryIO {
         // Only the owner can delete (enforced by Firebase Rules later)
         if (sighting.id.isNotEmpty()) {
             sightingsCollection.document(sighting.id).delete().await()
@@ -185,18 +183,16 @@ class SightingRepository(
         }
     }
 
-    suspend fun updateDisplayName(name: String) {
-        val userId = auth.currentUser?.uid ?: return
+    suspend fun updateDisplayName(name: String) = retryIO {
+        val userId = auth.currentUser?.uid ?: return@retryIO
         profilesCollection.document(userId).set(mapOf("displayName" to name)).await()
     }
 
-    suspend fun getDisplayName(userId: String): String? {
-        return try {
+    suspend fun getDisplayName(userId: String): String? = runCatching {
+        retryIO {
             profilesCollection.document(userId).get().await().getString("displayName")
-        } catch (e: Exception) {
-            null
         }
-    }
+    }.getOrNull()
 
     private fun SightingEntity.toDomain() = Sighting(
         id = remoteId ?: localId.toString(),

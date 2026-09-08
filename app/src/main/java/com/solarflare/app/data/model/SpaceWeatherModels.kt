@@ -41,6 +41,7 @@ data class SpaceWeatherAlert(
 )
 
 /** Aggregated snapshot the UI actually consumes. */
+@Serializable
 data class SpaceWeatherSnapshot(
     val kpIndex: Double,
     val kpTimeTag: String,
@@ -57,6 +58,15 @@ data class SpaceWeatherSnapshot(
             kpIndex >= 3.0 -> Color(0xFF00E676) // Bright Green
             else -> Color(0xFF00B8D4) // Calm Teal/Blue
         }
+
+    fun updatedSummary(summary: String): SpaceWeatherSnapshot {
+        val bzNote = when {
+            bzNanotesla == null -> ""
+            bzNanotesla < -5 -> " A southward-tilted magnetic field (Bz strongly negative) is boosting the odds further."
+            else -> ""
+        }
+        return this.copy(plainLanguageSummary = summary + bzNote)
+    }
 }
 
 /** A single crowdsourced aurora sighting. */

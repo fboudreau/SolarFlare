@@ -34,7 +34,7 @@ class KpAlertWorker(
     params: WorkerParameters,
 ) : CoroutineWorker(context, params) {
 
-    private val repository = SpaceWeatherRepository(NetworkModule.noaaApi, NetworkModule.weatherApi)
+    private val repository = NetworkModule.getSpaceWeatherRepository(context)
 
     override suspend fun doWork(): Result {
         val prefs = applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -48,7 +48,10 @@ class KpAlertWorker(
             val magneticLatApprox = abs(lat) // MVP approximation, see ARCHITECTURE.md §4
 
             if (repository.isVisibleAtLatitude(kpReading.kpIndex, magneticLatApprox)) {
-                val snapshot = repository.getSnapshot()
+                // For the worker, we don't need the full snapshot with cloud cover, 
+                // just the summary for the notification. But repository.getSnapshot 
+                // signature changed. We can just use null for location.
+                val snapshot = repository.getSnapshot(null, null)
                 NotificationHelper.showKpAlert(
                     applicationContext,
                     kp = kpReading.kpIndex,
